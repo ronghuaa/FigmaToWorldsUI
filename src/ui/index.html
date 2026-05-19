@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Figma to World UIs</title>
+    <link rel="stylesheet" href="./main.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Figma → UXML/USS</h1>
+        <p class="muted">Unity 6000.0.67f1 target</p>
+      </header>
+      <section id="selection">
+        <h2>Selection</h2>
+        <ul id="selection-list" class="empty">
+          <li class="placeholder">Select a frame in Figma</li>
+        </ul>
+      </section>
+      <section id="preview" hidden>
+        <div class="tabs">
+          <button class="tab active" data-tab="uxml">UXML</button>
+          <button class="tab" data-tab="uss">USS</button>
+          <button class="tab" data-tab="strings">Strings<span class="badge" id="badge-strings">0</span></button>
+          <button class="tab" data-tab="images">Images<span class="badge" id="badge-images">0</span></button>
+        </div>
+        <pre id="pane-uxml" class="code pane"></pre>
+        <pre id="pane-uss" class="code pane" hidden></pre>
+        <pre id="pane-strings" class="code pane" hidden></pre>
+        <div id="pane-images" class="pane inventory" hidden></div>
+      </section>
+      <section id="text-section" hidden>
+        <h2>Text<span class="count-pill" id="text-count">0</span></h2>
+        <div id="text-list" class="inventory"></div>
+      </section>
+      <aside id="warnings" hidden></aside>
+      <footer>
+        <button id="export" disabled>Export UXML + USS</button>
+      </footer>
+    </main>
+    <script src="./main.js"></script>
+  </body>
+</html>

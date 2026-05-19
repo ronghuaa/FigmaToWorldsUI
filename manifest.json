@@ -1,0 +1,20 @@
+{
+  "name": "Figma to World UIs",
+  "id": "1631431492420189324",
+  "api": "1.0.0",
+  "main": "dist/code.js",
+  "ui": "dist/ui.html",
+  "capabilities": ["codegen"],
+  "enableProposedApi": false,
+  "documentAccess": "dynamic-page",
+  "editorType": ["dev"],
+  "menu": [
+    { "name": "Export selection as UXML + USS", "command": "export" }
+  ],
+  "codegenLanguages": [
+    { "label": "UXML + USS (Unity 6)", "value": "uxml-uss" }
+  ],
+  "networkAccess": {
+    "allowedDomains": ["none"]
+  }
+}

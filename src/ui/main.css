@@ -1,0 +1,311 @@
+:root {
+  color-scheme: light dark;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+  font-size: 12px;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--figma-color-bg, #fff);
+  color: var(--figma-color-text, #111);
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 12px;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+header h1 {
+  margin: 0 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.muted {
+  margin: 0;
+  color: var(--figma-color-text-secondary, #666);
+  font-size: 11px;
+}
+
+section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+
+#selection {
+  flex: 0 0 auto;
+  max-height: 120px;
+}
+
+#preview {
+  flex: 1 1 auto;
+}
+
+section h2 {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--figma-color-text-secondary, #666);
+}
+
+.count-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 14px;
+  padding: 0 5px;
+  border-radius: 7px;
+  background: var(--figma-color-bg-tertiary, #e5e5e5);
+  color: var(--figma-color-text-secondary, #666);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#text-section {
+  flex: 0 0 auto;
+  max-height: 180px;
+}
+
+#text-section #text-list {
+  border: 1px solid var(--figma-color-border, #e5e5e5);
+  border-radius: 6px;
+  background: var(--figma-color-bg-secondary, #fafafa);
+  overflow-y: auto;
+  max-height: 160px;
+}
+
+#selection-list {
+  flex: 1;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--figma-color-border, #e5e5e5);
+  border-radius: 6px;
+  overflow-y: auto;
+  background: var(--figma-color-bg-secondary, #fafafa);
+}
+
+#selection-list li {
+  padding: 4px 6px;
+  border-radius: 4px;
+}
+
+#selection-list li.placeholder {
+  color: var(--figma-color-text-tertiary, #999);
+  font-style: italic;
+}
+
+#selection-list .type {
+  color: var(--figma-color-text-secondary, #666);
+  font-size: 10px;
+  margin-left: 6px;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.tab {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--figma-color-border, #e5e5e5);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--figma-color-text-secondary, #666);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tab.active {
+  background: var(--figma-color-bg-selected, #e5f4ff);
+  color: var(--figma-color-text, #111);
+  border-color: var(--figma-color-border-selected, #0d99ff);
+}
+
+.tab .badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 14px;
+  padding: 0 4px;
+  border-radius: 7px;
+  background: var(--figma-color-bg-tertiary, #e5e5e5);
+  color: var(--figma-color-text-secondary, #666);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.tab.active .badge {
+  background: var(--figma-color-bg-brand, #0d99ff);
+  color: var(--figma-color-text-onbrand, #fff);
+}
+
+.pane {
+  flex: 1;
+  margin: 0;
+  border: 1px solid var(--figma-color-border, #e5e5e5);
+  border-radius: 6px;
+  background: var(--figma-color-bg-secondary, #fafafa);
+  overflow: auto;
+  min-height: 0;
+}
+
+.code {
+  padding: 8px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: pre;
+}
+
+.inventory {
+  padding: 4px;
+}
+
+.inventory ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inventory li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: 4px;
+}
+
+.inventory li + li {
+  border-top: 1px solid var(--figma-color-border, #e5e5e5);
+}
+
+.inventory .label-class {
+  color: var(--figma-color-text-secondary, #666);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 10px;
+}
+
+.inventory .label-text {
+  color: var(--figma-color-text, #111);
+  font-size: 12px;
+  word-break: break-word;
+}
+
+.inventory .label-text.empty-text {
+  color: var(--figma-color-text-tertiary, #999);
+  font-style: italic;
+}
+
+.inventory .image-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.inventory .kind-badge {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: 9px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--figma-color-bg-tertiary, #e5e5e5);
+  color: var(--figma-color-text-secondary, #666);
+}
+
+.inventory .kind-badge.vector {
+  background: var(--figma-color-bg-brand-tertiary, #e7f1ff);
+  color: var(--figma-color-text-brand, #0d99ff);
+}
+
+.inventory .image-path {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11px;
+  color: var(--figma-color-text, #111);
+  flex: 1;
+  min-width: 0;
+  word-break: break-all;
+}
+
+.empty-state {
+  padding: 20px 12px;
+  color: var(--figma-color-text-tertiary, #999);
+  font-style: italic;
+  font-size: 11px;
+  text-align: center;
+}
+
+#warnings {
+  flex: 0 0 auto;
+  padding: 8px 10px;
+  background: var(--figma-color-bg-warning-tertiary, #fff8e1);
+  color: var(--figma-color-text-warning, #6f4d00);
+  border: 1px solid var(--figma-color-border-warning, #f4c14b);
+  border-radius: 6px;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+#warnings h3 {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+#warnings ul {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+footer {
+  display: flex;
+  gap: 8px;
+}
+
+#export {
+  flex: 1;
+  height: 32px;
+  border: none;
+  border-radius: 6px;
+  background: var(--figma-color-bg-brand, #0d99ff);
+  color: var(--figma-color-text-onbrand, #fff);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+#export:disabled {
+  background: var(--figma-color-bg-disabled, #e5e5e5);
+  color: var(--figma-color-text-disabled, #999);
+  cursor: not-allowed;
+}

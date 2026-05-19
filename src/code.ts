@@ -1,0 +1,231 @@
+// Plugin sandbox entry. Bundled by esbuild to dist/code.js.
+
+import { exportAssets } from "./generator/assets";
+import { collectHrStrings, emitHrStrings } from "./generator/hrstrings";
+import { collectLabels } from "./generator/inventory";
+import type { AssetRequest } from "./generator/model";
+import { emitUss } from "./generator/uss";
+import { emitUxml } from "./generator/uxml";
+import { traverse } from "./generator/traverse";
+import { collectColorVariableIds, resolveVariableNames } from "./mapping/variables";
+import { fileSafe, kebab } from "./utils/naming";
+
+interface AssetPayload {
+  path: string;
+  bytes: Uint8Array;
+}
+
+interface ExportPayload {
+  filename: string;
+  uxml: string;
+  uss: string;
+  hrstrings: string;
+  readme: string;
+  assets: AssetPayload[];
+}
+
+interface ImageEntry {
+  className: string;
+  rawName: string;
+  path: string;
+  kind: "image" | "vector";
+}
+
+async function buildIr(node: SceneNode) {
+  const ids = collectColorVariableIds(node);
+  const cssVarById = await resolveVariableNames(ids);
+  return traverse(node, { cssVarById });
+}
+
+function imagesFromAssets(requests: AssetRequest[]): ImageEntry[] {
+  return requests.map((r) => ({
+    className: r.className,
+    rawName: r.sourceName,
+    path: `Images/${r.stem}.png`,
+    kind: r.kind,
+  }));
+}
+
+/** Wrapper class on the hr:UILuaView — derived from the file name. */
+function wrapperClassFor(name: string): string {
+  return kebab(fileSafe(name));
+}
+
+figma.codegen.on("generate", async (event) => {
+  const {
+    root,
+    fontReferences,
+    imageReferences,
+    customColors,
+    colorAliases,
+    designSystemBlocks,
+  } = await buildIr(event.node);
+  const wrapperClass = wrapperClassFor(event.node.name);
+  return [
+    {
+      language: "PLAINTEXT",
+      title: `${event.node.name}.uxml`,
+      code: emitUxml(root, { wrapperClass }),
+    },
+    {
+      language: "PLAINTEXT",
+      title: `${event.node.name}.uss`,
+      code: emitUss(root, {
+        wrapperClass,
+        fontReferences,
+        imageReferences,
+        customColors,
+        colorAliases,
+        trailingBlocks: designSystemBlocks,
+      }),
+    },
+    {
+      language: "PLAINTEXT",
+      title: `${event.node.name}.hrstrings`,
+      code: emitHrStrings(root),
+    },
+  ];
+});
+
+figma.on("run", ({ command }) => {
+  if (command === "export") {
+    figma.showUI(__html__, { width: 460, height: 640, themeColors: true });
+    void pushSelection();
+  }
+});
+
+figma.on("selectionchange", () => void pushSelection());
+
+async function pushSelection(): Promise<void> {
+  const selection = figma.currentPage.selection;
+  const previews = await Promise.all(
+    selection.map(async (node) => {
+      const {
+        root,
+        warnings,
+        assetRequests,
+        fontReferences,
+        imageReferences,
+        customColors,
+        colorAliases,
+        designSystemBlocks,
+      } = await buildIr(node);
+      const wrapperClass = wrapperClassFor(node.name);
+      const labels = collectLabels(root);
+      const stringIds = new Map(
+        collectHrStrings(root).map((s) => [s.text + "|" + s.id, s.id]),
+      );
+      return {
+        id: node.id,
+        name: node.name,
+        type: node.type,
+        uxml: emitUxml(root, { wrapperClass }),
+        uss: emitUss(root, {
+          wrapperClass,
+          fontReferences,
+          imageReferences,
+          customColors,
+          colorAliases,
+          trailingBlocks: designSystemBlocks,
+        }),
+        hrstrings: emitHrStrings(root),
+        warnings,
+        labels: labels.map((l) => ({
+          ...l,
+          stringId: l.text.length > 0 ? l.key : null,
+        })),
+        images: imagesFromAssets(assetRequests),
+        stringCount: stringIds.size,
+      };
+    }),
+  );
+  figma.ui.postMessage({ type: "selection", nodes: previews });
+}
+
+async function buildExport(nodeId: string): Promise<ExportPayload | null> {
+  const node = await figma.getNodeByIdAsync(nodeId);
+  if (!node || !("type" in node) || node.type === "PAGE" || node.type === "DOCUMENT") {
+    return null;
+  }
+
+  const {
+    root,
+    warnings,
+    requiredFonts,
+    fontReferences,
+    imageReferences,
+    customColors,
+    colorAliases,
+    assetRequests,
+    designSystemBlocks,
+  } = await buildIr(node as SceneNode);
+  const assets = await exportAssets(assetRequests);
+
+  const filename = fileSafe(node.name);
+  const wrapperClass = kebab(filename);
+  return {
+    filename,
+    uxml: emitUxml(root, { wrapperClass }),
+    uss: emitUss(root, {
+      wrapperClass,
+      fontReferences,
+      imageReferences,
+      customColors,
+      colorAliases,
+      trailingBlocks: designSystemBlocks,
+    }),
+    hrstrings: emitHrStrings(root),
+    readme: buildReadme(filename, warnings, requiredFonts),
+    assets,
+  };
+}
+
+function buildReadme(filename: string, warnings: string[], requiredFonts: string[]): string {
+  const lines = [
+    `# ${filename}`,
+    "",
+    "Generated by the Figma → World UIs plugin (Unity 6000.0.67f1 target).",
+    "",
+    "## Drop-in layout",
+    "",
+    "Place these files at:",
+    "",
+    "```",
+    `Assets/UI/${filename}.uxml`,
+    `Assets/UI/${filename}.uss`,
+    `Assets/UI/${filename}.hrstrings`,
+    "Assets/UI/Images/*.png",
+    "Assets/UI/Fonts/*.asset",
+    "```",
+    "",
+  ];
+
+  if (requiredFonts.length > 0) {
+    lines.push("## Required fonts", "");
+    lines.push("Import the matching font files into Unity and let it generate FontAssets at:");
+    lines.push("");
+    for (const stem of requiredFonts) {
+      lines.push(`- \`Assets/UI/Fonts/${stem}.asset\``);
+    }
+    lines.push("");
+  }
+
+  if (warnings.length > 0) {
+    lines.push("## Warnings", "");
+    for (const w of warnings) lines.push(`- ${w}`);
+    lines.push("");
+  }
+
+  return lines.join("\n");
+}
+
+figma.ui.on("message", async (msg: { type: string; nodeId?: string }) => {
+  if (msg.type === "close") {
+    figma.closePlugin();
+    return;
+  }
+  if (msg.type === "export-request" && msg.nodeId) {
+    const payload = await buildExport(msg.nodeId);
+    figma.ui.postMessage({ type: "export-result", payload });
+  }
+});
